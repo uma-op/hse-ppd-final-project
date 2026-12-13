@@ -1,5 +1,4 @@
 from sqlalchemy import create_engine
+from app.config import database_url
 
-engine = create_engine(
-    "postgresql+psycopg://umaop:umaop@localhost:5432/internet_shop", echo=True
-)
+engine = create_engine(database_url(), echo=True)

@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.db.base import Base
+from app.config import database_url
 from app.schemas.carts import *
 from app.schemas.users import *
 from app.schemas.feedbacks import *
@@ -16,6 +17,7 @@ from app.schemas.orders import *
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+config.set_main_option("sqlalchemy.url", database_url())
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

@@ -1,7 +1,6 @@
 services:
   app:
     build:
-      context: ../
       dockerfile: docker/Dockerfile
     ports:
       - "${APP_PORT}:8000"
