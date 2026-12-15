@@ -1,10 +1,10 @@
 from app.db.base import Base
 
 from sqlalchemy import String, ForeignKey, Float, CheckConstraint, Integer
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 
-class Items(Base):
+class Item(Base):
     __tablename__ = "items"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -12,9 +12,6 @@ class Items(Base):
     category_id = mapped_column(ForeignKey("categories.id"))
     price: Mapped[float] = mapped_column(Float)
     rating: Mapped[int] = mapped_column(Integer)
-
-    category = relationship("Categories", back_populates="items")
-    feedbacks = relationship("Feedbacks", back_populates="item")
 
     __table_args__ = (
         CheckConstraint(price >= 0, name="ck_items_price_is_non_negative"),
