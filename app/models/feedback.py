@@ -6,22 +6,14 @@ FEEDBACK_CONTENT_MAX_LENGTH = 2000
 
 
 class CreateFeedbackRequest(BaseModel):
-    user_id: int
-    item_id: int
+    order_part_id: int
     content: str = Field(min_length=1, max_length=FEEDBACK_CONTENT_MAX_LENGTH)
+    rating: int = Field(ge=1, le=5)
 
 
 class GetFeedbacksRequest(BaseModel):
-    user_id: int | None = Field(default=None)
+    order_part_id: int | None = Field(default=None)
     item_id: int | None = Field(default=None)
+    user_id: int | None = Field(default=None)
 
     pagination: Pagination
-
-
-class UpdateFeedbackRequest(BaseModel):
-    id: int
-    user_id: int | None = Field(default=None)
-    item_id: int | None = Field(default=None)
-    content: str | None = Field(
-        default=None, min_length=1, max_length=FEEDBACK_CONTENT_MAX_LENGTH
-    )
