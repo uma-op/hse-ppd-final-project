@@ -32,30 +32,21 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("first_name", sa.String(), nullable=False),
         sa.Column("last_name", sa.String(), nullable=False),
-        sa.Column("email", sa.String(), nullable=False),
-        sa.PrimaryKeyConstraint("id"),
-    )
-    op.create_table(
-        "carts",
-        sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("user_id", sa.Integer(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["user_id"],
-            ["users.id"],
-        ),
+        sa.Column("email", sa.String(), nullable=True),
+        sa.Column("login", sa.String(), nullable=False),
+        sa.Column("password_hash", sa.String(), nullable=False),
+        sa.Column("is_admin", sa.Boolean(), nullable=False),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_table(
         "items",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("name", sa.String(length=256), nullable=False),
-        sa.Column("category_id", sa.Integer(), nullable=True),
         sa.Column("price", sa.Float(), nullable=False),
-        sa.Column("rating", sa.Integer(), nullable=False),
+        sa.Column("rating", sa.Float(), nullable=True),
+        sa.Column("category_id", sa.Integer(), nullable=False),
         sa.CheckConstraint("price >= 0", name="ck_items_price_is_non_negative"),
-        sa.CheckConstraint(
-            "rating BETWEEN 0 AND 100", name="ck_items_rating_boundaries"
-        ),
+        sa.CheckConstraint("rating BETWEEN 1 AND 5", name="ck_items_rating_boundaries"),
         sa.ForeignKeyConstraint(
             ["category_id"],
             ["categories.id"],
@@ -63,14 +54,13 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_table(
-        "feedbacks",
+        "orders",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("user_id", sa.Integer(), nullable=False),
-        sa.Column("item_id", sa.Integer(), nullable=False),
-        sa.Column("content", sa.String(), nullable=False),
-        sa.ForeignKeyConstraint(
-            ["item_id"],
-            ["items.id"],
+        sa.Column("placement_timestamp", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("total_price", sa.Float(), nullable=False),
+        sa.CheckConstraint(
+            "total_price >= 0", name="ck_orders_total_price_is_non_negative"
         ),
         sa.ForeignKeyConstraint(
             ["user_id"],
@@ -79,19 +69,59 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_table(
-        "orders",
+        "order_parts",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("item_id", sa.Integer(), nullable=False),
-        sa.Column("cart_id", sa.Integer(), nullable=False),
-        sa.Column("amount", sa.Integer(), nullable=False),
-        sa.CheckConstraint("amount > 0", name="ck_orders_amount_is_non_negative"),
-        sa.ForeignKeyConstraint(
-            ["cart_id"],
-            ["carts.id"],
-        ),
+        sa.Column("order_id", sa.Integer(), nullable=False),
+        sa.Column("quantity", sa.Integer(), nullable=False),
+        sa.CheckConstraint("quantity > 0", name="ck_order_parts_quantity_is_positive"),
         sa.ForeignKeyConstraint(
             ["item_id"],
             ["items.id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["order_id"],
+            ["orders.id"],
+        ),
+        sa.PrimaryKeyConstraint("id"),
+    )
+    op.create_table(
+        "feedbacks",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("order_part_id", sa.Integer(), nullable=False),
+        sa.Column("user_id", sa.Integer(), nullable=False),
+        sa.Column("timestamp", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("content", sa.String(), nullable=False),
+        sa.Column("rating", sa.Integer(), nullable=False),
+        sa.CheckConstraint(
+            "length(content) > 0", name="ck_feedbacks_content_is_not_empty"
+        ),
+        sa.CheckConstraint(
+            "rating BETWEEN 1 AND 5", name="ck_feedbacks_rating_boundaries"
+        ),
+        sa.ForeignKeyConstraint(
+            ["order_part_id"],
+            ["order_parts.id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.id"],
+        ),
+        sa.PrimaryKeyConstraint("id"),
+    )
+    op.create_table(
+        "item_views",
+        sa.Column("id", sa.Integer(), nullable=False),
+        sa.Column("item_id", sa.Integer(), nullable=False),
+        sa.Column("user_id", sa.Integer(), nullable=False),
+        sa.Column("timestamp", sa.DateTime(timezone=True), nullable=False),
+        sa.ForeignKeyConstraint(
+            ["item_id"],
+            ["items.id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.id"],
         ),
         sa.PrimaryKeyConstraint("id"),
     )
@@ -101,10 +131,11 @@ def upgrade() -> None:
 def downgrade() -> None:
     """Downgrade schema."""
     # ### commands auto generated by Alembic - please adjust! ###
-    op.drop_table("orders")
+    op.drop_table("item_views")
     op.drop_table("feedbacks")
+    op.drop_table("order_parts")
+    op.drop_table("orders")
     op.drop_table("items")
-    op.drop_table("carts")
     op.drop_table("users")
     op.drop_table("categories")
     # ### end Alembic commands ###

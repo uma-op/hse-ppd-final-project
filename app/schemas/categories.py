@@ -1,7 +1,7 @@
 from app.db.base import Base
 
-from sqlalchemy import String, ForeignKey, Float, CheckConstraint, Integer
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Integer, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 class Category(Base):
