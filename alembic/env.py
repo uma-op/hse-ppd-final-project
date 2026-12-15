@@ -7,12 +7,13 @@ from alembic import context
 
 from app.db.base import Base
 from app.config import database_url
-from app.schemas.carts import *
 from app.schemas.users import *
-from app.schemas.feedbacks import *
 from app.schemas.categories import *
 from app.schemas.items import *
 from app.schemas.orders import *
+from app.schemas.order_parts import *
+from app.schemas.feedbacks import *
+from app.schemas.item_views import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -5,7 +5,8 @@ engine = create_engine(database_url(), echo=True)
 
 from app.schemas.items import Item
 from app.schemas.orders import Order
-from app.schemas.carts import Cart
+from app.schemas.order_parts import OrderPart
 from app.schemas.categories import Category
 from app.schemas.feedbacks import Feedback
 from app.schemas.users import User
+from app.schemas.item_views import ItemView

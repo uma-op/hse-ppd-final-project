@@ -1,13 +1,24 @@
+from datetime import datetime
+
 from app.db.base import Base
 
-from sqlalchemy import String, ForeignKey, Float, CheckConstraint, Integer
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy.orm import Mapped, mapped_column
 
 
 class Feedback(Base):
     __tablename__ = "feedbacks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
-    item_id: Mapped[int] = mapped_column(Integer, ForeignKey("items.id"))
+    order_part_id: Mapped[int] = mapped_column(ForeignKey("order_parts.id"))
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     content: Mapped[str] = mapped_column(String)
+    rating: Mapped[int] = mapped_column(Integer)
+
+    __table_args__ = (
+        CheckConstraint(
+            func.length(content) > 0, name="ck_feedbacks_content_is_not_empty"
+        ),
+        CheckConstraint(rating.between(1, 5), name="ck_feedbacks_rating_boundaries"),
+    )
