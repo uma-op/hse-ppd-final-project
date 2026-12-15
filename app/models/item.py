@@ -25,16 +25,8 @@ class GetItemsRequest(BaseModel):
     pagination: Pagination
 
 
-class GetItemRequest(BaseModel):
-    pass
-
-
 class UpdateItemRequest(BaseModel):
     id: int
     name: str | None = Field(max_length=ITEM_NAME_MAX_LENGTH, default=None)
     price: float | None = Field(gt=0, default=None)
     category_id: int | None = Field(default=None)
-
-
-class DeleteItemRequest(BaseModel):
-    pass

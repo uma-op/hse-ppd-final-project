@@ -18,10 +18,6 @@ class GetFeedbacksRequest(BaseModel):
     pagination: Pagination
 
 
-class GetFeedbackRequest(BaseModel):
-    pass
-
-
 class UpdateFeedbackRequest(BaseModel):
     id: int
     user_id: int | None = Field(default=None)
@@ -29,7 +25,3 @@ class UpdateFeedbackRequest(BaseModel):
     content: str | None = Field(
         default=None, min_length=1, max_length=FEEDBACK_CONTENT_MAX_LENGTH
     )
-
-
-class DeleteFeedbackRequest(BaseModel):
-    pass

@@ -15,16 +15,8 @@ class GetCategoriesRequest(BaseModel):
     pagination: Pagination
 
 
-class GetCategoryRequest(BaseModel):
-    pass
-
-
 class UpdateCategoryRequest(BaseModel):
     id: int
     name: str | None = Field(
         default=None, min_length=1, max_length=CATEGORY_NAME_MAX_LENGTH
     )
-
-
-class DeleteCategoryRequest(BaseModel):
-    pass

@@ -16,15 +16,7 @@ class GetOrdersRequest(BaseModel):
     pagination: Pagination
 
 
-class GetOrderRequest(BaseModel):
-    pass
-
-
 class UpdateOrderRequest(BaseModel):
     item_id: int | None = Field(default=None)
     cart_id: int | None = Field(default=None)
     amount: int | None = Field(default=None, gt=0)
-
-
-class DeleteOrderRequest(BaseModel):
-    pass

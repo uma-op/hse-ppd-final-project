@@ -19,10 +19,6 @@ class GetUsersRequest(BaseModel):
     pagination: Pagination
 
 
-class GetUserRequest(BaseModel):
-    pass
-
-
 class UpdateUserRequest(BaseModel):
     id: int
     first_name: str | None = Field(
@@ -32,7 +28,3 @@ class UpdateUserRequest(BaseModel):
         default=None, min_length=1, max_length=USER_NAME_MAX_LENGTH
     )
     email: EmailStr | None = Field(default=None)
-
-
-class DeleteUserRequest(BaseModel):
-    pass
