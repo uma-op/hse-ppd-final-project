@@ -58,7 +58,8 @@ class AuthService:
         return tokens.issue(user.id)
 
     def refresh(self, token: str) -> str:
-        return tokens.refresh(token)
+        user = self.authenticate(token)
+        return tokens.issue(user.id)
 
     def authenticate(self, token: str) -> User:
         user = self.session.get(User, tokens.user_id(token))
