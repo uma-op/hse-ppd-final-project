@@ -14,20 +14,10 @@
 
 ## Что нужно для запуска
 
-Нужны Docker и Docker Compose. Файл `.env` в корне репозитория не хранится. Если его ещё нет, создайте его рядом с `compose.yaml`:
+Нужны Docker и Docker Compose. Рядом с `compose.yaml` должен лежать файл `.env`. Его можно скопировать из примера:
 
-```env
-APP_PORT=8080
-
-DB_USER=shop
-DB_PASSWORD=shop
-DB_NAME=internet_shop
-DB_HOST=db
-DB_PORT=5432
-
-REDIS_HOST=redis
-REDIS_PORT=6379
-TOKEN_TTL_SECONDS=86400
+```bash
+cp .env.example .env
 ```
 
 `DB_HOST=db` и `REDIS_HOST=redis` это имена сервисов внутри Compose. `TOKEN_TTL_SECONDS` задаёт, сколько секунд живёт токен с момента выдачи.
