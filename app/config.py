@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -7,6 +8,9 @@ class Settings(BaseSettings):
     db_password: str
     db_host: str
     db_port: int
+    redis_host: str = "redis"
+    redis_port: int = 6379
+    token_ttl_seconds: int = Field(default=86400, gt=0)
 
     model_config = SettingsConfigDict(env_file=".env", extra="allow")
 

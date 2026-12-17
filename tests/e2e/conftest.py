@@ -5,13 +5,21 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 _env_file = dotenv_values(Path(__file__).resolve().parents[2] / ".env")
-_db_host = os.environ.get("DB_HOST", _env_file.get("DB_HOST", "localhost"))
-_db_port = int(os.environ.get("DB_PORT", _env_file.get("DB_PORT", "5432")))
-try:
-    socket.getaddrinfo(_db_host, _db_port)
-except socket.gaierror:
-    # .env points at the Compose hostname `db`, which is not visible from the host.
-    os.environ["DB_HOST"] = "localhost"
+
+
+def _use_localhost_if_unresolved(name: str) -> None:
+    host = os.environ.get(name, _env_file.get(name))
+    if not host:
+        return
+    try:
+        socket.getaddrinfo(host, None)
+    except socket.gaierror:
+        # Compose hostnames such as `db` and `redis` are not visible from the host.
+        os.environ[name] = "localhost"
+
+
+_use_localhost_if_unresolved("DB_HOST")
+_use_localhost_if_unresolved("REDIS_HOST")
 
 import pytest
 from fastapi.testclient import TestClient
