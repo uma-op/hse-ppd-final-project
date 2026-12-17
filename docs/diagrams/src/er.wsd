@@ -1,0 +1,73 @@
+@startuml
+
+entity Item {
+    *id: number <<generated>>
+    --
+    * name: text
+    * price: number
+    rating: number
+    * category_id: number <<FK>>
+}
+
+entity Order {
+    * id: number <<generated>>
+    --
+    * user_id: number <<FK>>
+    placement_timestamp: datetime
+    * total_price: number
+}
+
+entity OrderPart {
+    * id: number <<generated>>
+    --
+    * item_id: number <<FK>>
+    * order_id: number <<FK>>
+    * quantity: number
+}
+
+entity User {
+    * id: number <<generated>>
+    --
+    * first_name: text
+    * last_name: text
+    email: text
+    * login: text
+    * password_hash: text
+    * is_admin: boolean
+}
+
+entity Feedback {
+    * id: number <<generated>>
+    --
+    * order_part_id: number <<FK>>
+    * user_id: number <<FK>>
+    * timestamp: datetime
+    * content: text
+    * rating: number
+}
+
+Feedback }o--|| OrderPart
+
+entity Category {
+    * id: number <<generated>>
+    --
+    * name: text
+}
+
+entity ItemView {
+    * id: number <<generated>>
+    --
+    * item_id: number <<FK>>
+    * user_id: number <<FK>>
+    * timestamp: datetime
+}
+
+OrderPart }o--|| Item
+OrderPart }|--|| Order
+Order }o--|| User
+Category ||--o{ Item
+Feedback }o--|| User
+ItemView }o--|| Item
+ItemView }o--|| User
+
+@enduml

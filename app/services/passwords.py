@@ -19,7 +19,7 @@ def verify_password(password: str, password_hash: str) -> bool:
     """Сверяет пароль с сохранённым хешем.
 
     Сравнение идёт через compare_digest, чтобы время ответа не выдавало,
-    на каком символе хеши разошлись. Битый формат хеша — это несовпадение.
+    на каком символе хеши разошлись. Битый формат хеша считается несовпадением.
     """
     try:
         algorithm, iterations, salt, digest = password_hash.split("$")

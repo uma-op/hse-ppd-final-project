@@ -64,8 +64,7 @@ class FeedbackService(Service):
     def delete(self, user: User, feedback_id: int) -> None:
         """Удаляет свой отзыв и заново считает рейтинг товара.
 
-        Чужой отзыв — это запрет, а не отсутствие записи: она есть,
-        но удаляет её только автор.
+        Чужой отзыв удаляет только автор. Сама запись при этом остаётся.
         """
         feedback = self._get(feedback_id)
         if feedback.user_id != user.id:

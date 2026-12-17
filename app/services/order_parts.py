@@ -26,7 +26,7 @@ class OrderPartService(Service):
     def create(self, user: User, request: CreateOrderPartRequest) -> CreatedOrderPart:
         """Добавляет позицию в корзину и пересчитывает сумму заказа.
 
-        Корзина — незакрытый заказ. Если её ещё нет, она создаётся вместе
+        Корзина это незакрытый заказ. Если её ещё нет, она создаётся вместе
         с первой позицией. Повтор того же товара не сливается со старой строкой.
         """
         if self.session.get(Item, request.item_id) is None:
@@ -53,7 +53,10 @@ class OrderPartService(Service):
         return CreatedOrderPart(order=order, order_part=part)
 
     def get_list(self, user: User, request: GetOrderPartsRequest) -> Page[OrderPart]:
-        """Возвращает позиции заказов пользователя, при фильтре — одного заказа."""
+        """Возвращает позиции заказов пользователя.
+
+        Если задан фильтр, возвращает позиции одного заказа.
+        """
         statement = (
             select(OrderPart)
             .join(Order, Order.id == OrderPart.order_id)
@@ -99,7 +102,7 @@ class OrderPartService(Service):
         self.commit()
 
     def _open_order(self, user_id: int) -> Order | None:
-        """Возвращает корзину пользователя — самый старый заказ без оформления."""
+        """Возвращает корзину пользователя, то есть самый старый заказ без оформления."""
         return self.session.scalar(
             select(Order)
             .where(

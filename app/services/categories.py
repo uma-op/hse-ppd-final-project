@@ -29,7 +29,7 @@ class CategoryService(Service):
         return category
 
     def get_list(self, request: GetCategoriesRequest) -> Page[Category]:
-        """Возвращает страницу категорий, при переданном имени — по подстроке."""
+        """Возвращает страницу категорий. Если передано имя, ищет по подстроке."""
         statement = select(Category).order_by(Category.id)
         if request.name:
             statement = statement.where(
