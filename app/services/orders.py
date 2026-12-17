@@ -13,7 +13,7 @@ from app.services.results import OrderWithParts, Page
 
 
 class OrderService(Service):
-    """Заказы текущего пользователя. Пустой placement_timestamp — это корзина."""
+    """Заказы текущего пользователя. Пустой placement_timestamp означает корзину."""
 
     def __init__(self, session: Session) -> None:
         """Сохраняет сессию базы данных."""
