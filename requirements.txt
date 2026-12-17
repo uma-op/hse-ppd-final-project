@@ -49,6 +49,7 @@ python-multipart==0.0.32
 pytokens==0.4.1
 pytest==9.2.0
 PyYAML==6.0.3
+redis==8.2.1
 rich==15.0.0
 rich-toolkit==0.20.4
 rignore==0.8.1
