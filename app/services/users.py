@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.models.auth import RegisterRequest
 from app.models.users import CreateUserRequest, GetUsersRequest, UpdateUserRequest
 from app.schemas.users import User
 from app.services.common import Service, like_pattern, require_admin
@@ -10,11 +11,26 @@ from app.services.results import Page
 
 
 class UserService(Service):
-    """Учётные записи. Создавать и менять их может только администратор."""
+    """Учётные записи. Менять их может только администратор."""
 
     def __init__(self, session: Session) -> None:
         """Сохраняет сессию базы данных."""
         super().__init__(session)
+
+    def register(self, request: RegisterRequest) -> User:
+        """Создаёт покупателя. Зарегистрироваться администратором нельзя."""
+        self._ensure_login_is_free(request.login)
+        user = User(
+            first_name=request.first_name,
+            last_name=request.last_name,
+            email=request.email,
+            login=request.login,
+            password_hash=hash_password(request.password),
+            is_admin=False,
+        )
+        self.session.add(user)
+        self.commit()
+        return user
 
     def create(self, actor: User, request: CreateUserRequest) -> User:
         """Создаёт пользователя и сохраняет пароль только в виде хеша."""
