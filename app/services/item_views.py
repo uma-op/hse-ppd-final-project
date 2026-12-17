@@ -11,6 +11,7 @@ from app.services.results import Page
 
 
 def record_view(session: Session, user_id: int, item_id: int) -> None:
+    """Добавляет просмотр товара в текущую транзакцию, не фиксируя её."""
     session.add(
         ItemView(
             item_id=item_id,
@@ -21,10 +22,14 @@ def record_view(session: Session, user_id: int, item_id: int) -> None:
 
 
 class ItemViewService(Service):
+    """История просмотров текущего пользователя."""
+
     def __init__(self, session: Session) -> None:
+        """Сохраняет сессию базы данных."""
         super().__init__(session)
 
     def get_list(self, user: User, request: GetItemViewsRequest) -> Page[ItemView]:
+        """Возвращает просмотры пользователя, сначала самые новые."""
         statement = (
             select(ItemView)
             .where(ItemView.user_id == user.id)

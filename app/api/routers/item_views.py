@@ -16,6 +16,7 @@ router = APIRouter(
 async def get_item_views(
     request: GetItemViewsRequest, session: DbSession, user: CurrentUser
 ) -> ItemViewPageResponse:
+    """Возвращает историю просмотров текущего пользователя."""
     page = ItemViewService(session).get_list(user, request)
     return ItemViewPageResponse(
         item_views=page.items, offset=page.offset, limit=page.limit

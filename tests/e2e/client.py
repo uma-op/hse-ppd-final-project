@@ -4,10 +4,12 @@ PAGINATION = {"offset": 0, "limit": 10}
 
 
 def auth_header(token: str) -> dict[str, str]:
+    """Заголовок Authorization для переданного токена."""
     return {"Authorization": f"Bearer {token}"}
 
 
 def login(client: TestClient, username: str, password: str) -> str:
+    """Входит под учётной записью и возвращает токен."""
     response = client.post(
         "/api/v1/auth/login",
         json={"login": username, "password": password},
@@ -17,6 +19,7 @@ def login(client: TestClient, username: str, password: str) -> str:
 
 
 def catalog_item(client: TestClient, token: str) -> dict:
+    """Находит начальный товар «Чай» в каталоге."""
     response = client.post(
         "/api/v1/items/get",
         headers=auth_header(token),
@@ -29,6 +32,10 @@ def catalog_item(client: TestClient, token: str) -> dict:
 
 
 def discard_open_orders(client: TestClient, token: str) -> None:
+    """Удаляет незакрытые заказы пользователя.
+
+    Новая позиция попала бы в уже открытую корзину, и сумма заказа не сошлась бы.
+    """
     while True:
         response = client.post(
             "/api/v1/orders/get",

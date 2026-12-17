@@ -10,11 +10,13 @@ from app.services.exceptions import UnauthorizedError
 
 
 def test_login_stores_expiring_token(client: TestClient, user_token: str):
+    """Вход кладёт токен в Redis со сроком жизни из настроек."""
     ttl = redis_client.ttl(f"auth:token:{user_token}")
     assert 0 < ttl <= settings.token_ttl_seconds
 
 
 def test_expired_token_is_rejected():
+    """Протухший токен больше не находит пользователя."""
     store = TokenStore(redis_client, ttl_seconds=60)
     user_id = 9_000_001
     token = store.issue(user_id)
@@ -22,6 +24,7 @@ def test_expired_token_is_rejected():
     user_key = f"auth:user:{user_id}"
     try:
         assert store.user_id(token) == user_id
+        # EX у Redis считается в секундах, поэтому срок укорачивается через pexpire.
         redis_client.pexpire(token_key, 100)
         redis_client.pexpire(user_key, 100)
         time.sleep(0.2)

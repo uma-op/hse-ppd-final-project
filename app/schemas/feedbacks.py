@@ -7,6 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 
 class Feedback(Base):
+    """Отзыв на позицию заказа: непустой текст и оценка от 1 до 5."""
+
     __tablename__ = "feedbacks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

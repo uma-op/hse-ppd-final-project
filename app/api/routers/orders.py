@@ -14,6 +14,7 @@ router = APIRouter(
 async def get_orders(
     request: GetOrdersRequest, session: DbSession, user: CurrentUser
 ) -> OrderPageResponse:
+    """Возвращает заказы текущего пользователя."""
     page = OrderService(session).get_list(user, request)
     return OrderPageResponse(orders=page.items, offset=page.offset, limit=page.limit)
 
@@ -22,6 +23,7 @@ async def get_orders(
 async def get_order(
     id: int, session: DbSession, user: CurrentUser
 ) -> OrderDetailsResponse:
+    """Возвращает свой заказ вместе с позициями."""
     result = OrderService(session).get(user, id)
     return OrderDetailsResponse(
         id=result.order.id,
@@ -34,10 +36,12 @@ async def get_order(
 
 @router.post("/place/{id}", response_model=OrderResponse)
 async def place_order(id: int, session: DbSession, user: CurrentUser) -> OrderResponse:
+    """Оформляет свою корзину."""
     return OrderService(session).place(user, id)
 
 
 @router.delete("/delete/{id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_order(id: int, session: DbSession, user: CurrentUser) -> Response:
+    """Удаляет свою корзину. Оформленный заказ этим методом не удаляется."""
     OrderService(session).delete(user, id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

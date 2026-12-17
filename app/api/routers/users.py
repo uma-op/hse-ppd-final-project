@@ -16,6 +16,7 @@ router = APIRouter(
 async def create_user(
     request: CreateUserRequest, session: DbSession, user: CurrentUser
 ) -> UserResponse:
+    """Создаёт пользователя. Доступно только администратору."""
     return UserService(session).create(user, request)
 
 
@@ -23,12 +24,14 @@ async def create_user(
 async def get_users(
     request: GetUsersRequest, session: DbSession, user: CurrentUser
 ) -> UserPageResponse:
+    """Возвращает страницу пользователей. Доступно только администратору."""
     page = UserService(session).get_list(user, request)
     return UserPageResponse(users=page.items, offset=page.offset, limit=page.limit)
 
 
 @router.get("/get/{id}", response_model=UserResponse)
 async def get_user(id: int, session: DbSession, user: CurrentUser) -> UserResponse:
+    """Возвращает пользователя по идентификатору. Доступно только администратору."""
     return UserService(session).get(user, id)
 
 
@@ -36,10 +39,12 @@ async def get_user(id: int, session: DbSession, user: CurrentUser) -> UserRespon
 async def update_user(
     id: int, request: UpdateUserRequest, session: DbSession, user: CurrentUser
 ) -> UserResponse:
+    """Обновляет переданные поля пользователя. Доступно только администратору."""
     return UserService(session).update(user, id, request)
 
 
 @router.delete("/delete/{id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(id: int, session: DbSession, user: CurrentUser) -> Response:
+    """Удаляет пользователя. Доступно только администратору."""
     UserService(session).delete(user, id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -5,6 +5,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 
 class OrderPart(Base):
+    """Позиция заказа: товар и положительное количество."""
+
     __tablename__ = "order_parts"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

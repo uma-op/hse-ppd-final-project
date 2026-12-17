@@ -7,6 +7,10 @@ from app.schemas.orders import Order
 
 
 def recalculate_total_price(session: Session, order: Order) -> None:
+    """Пересчитывает сумму заказа как price * quantity по его позициям.
+
+    Берётся текущая цена в каталоге. Пустая корзина даёт ноль.
+    """
     total = session.scalar(
         select(func.coalesce(func.sum(Item.price * OrderPart.quantity), 0))
         .select_from(OrderPart)

@@ -7,6 +7,10 @@ from app.schemas.order_parts import OrderPart
 
 
 def recalculate_item_rating(session: Session, item_id: int) -> None:
+    """Ставит товару среднюю оценку его отзывов.
+
+    Если отзывов не осталось, среднее пустое, и рейтинг товара тоже становится пустым.
+    """
     item = session.get(Item, item_id)
     if item is None:
         return

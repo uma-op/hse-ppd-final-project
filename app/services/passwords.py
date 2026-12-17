@@ -7,6 +7,7 @@ _ITERATIONS = 100_000
 
 
 def hash_password(password: str) -> str:
+    """Возвращает хеш в формате алгоритм$итерации$соль$hex."""
     salt = secrets.token_hex(16)
     digest = hashlib.pbkdf2_hmac(
         "sha256", password.encode(), salt.encode(), _ITERATIONS
@@ -15,6 +16,11 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
+    """Сверяет пароль с сохранённым хешем.
+
+    Сравнение идёт через compare_digest, чтобы время ответа не выдавало,
+    на каком символе хеши разошлись. Битый формат хеша — это несовпадение.
+    """
     try:
         algorithm, iterations, salt, digest = password_hash.split("$")
         if algorithm != _ALGORITHM:
