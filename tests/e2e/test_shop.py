@@ -11,6 +11,7 @@ from tests.e2e.client import (
 
 
 def test_login_rejects_wrong_password(client: TestClient):
+    """Неверный пароль не выдаёт токен."""
     response = client.post(
         "/api/v1/auth/login",
         json={"login": "user", "password": "wrong"},
@@ -19,6 +20,7 @@ def test_login_rejects_wrong_password(client: TestClient):
 
 
 def test_request_without_token_is_rejected(client: TestClient):
+    """Запрос без токена отклоняется."""
     response = client.post(
         "/api/v1/categories/get",
         json={"pagination": PAGINATION},
@@ -29,6 +31,7 @@ def test_request_without_token_is_rejected(client: TestClient):
 def test_regular_user_cannot_list_users(
     client: TestClient, user_token: str, admin_token: str
 ):
+    """Список пользователей закрыт для обычного пользователя и открыт администратору."""
     denied = client.post(
         "/api/v1/users/get",
         headers=auth_header(user_token),
@@ -47,6 +50,7 @@ def test_regular_user_cannot_list_users(
 
 
 def test_viewing_item_is_recorded(client: TestClient, user_token: str):
+    """Открытие карточки товара попадает в историю просмотров."""
     item = catalog_item(client, user_token)
 
     viewed = client.get(
@@ -67,6 +71,7 @@ def test_viewing_item_is_recorded(client: TestClient, user_token: str):
 
 
 def test_user_places_order(client: TestClient, user_token: str):
+    """Пользователь собирает корзину, оформляет её и больше не меняет состав."""
     discard_open_orders(client, user_token)
     item = catalog_item(client, user_token)
     price = item["price"]
@@ -120,6 +125,7 @@ def test_user_places_order(client: TestClient, user_token: str):
 
 
 def test_feedback_on_placed_order_updates_rating(client: TestClient, user_token: str):
+    """Отзыв на оформленную позицию заполняет рейтинг товара."""
     discard_open_orders(client, user_token)
     item = catalog_item(client, user_token)
 
@@ -161,6 +167,7 @@ def test_feedback_on_placed_order_updates_rating(client: TestClient, user_token:
 
 
 def test_refresh_replaces_token(client: TestClient):
+    """Обновление выдаёт новый токен, а старый перестаёт действовать."""
     old_token = login(client, "user", "user")
     refreshed = client.post(
         "/api/v1/auth/refresh",

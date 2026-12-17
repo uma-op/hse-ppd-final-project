@@ -7,6 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 
 class Order(Base):
+    """Заказ пользователя. Пустой placement_timestamp означает корзину."""
+
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

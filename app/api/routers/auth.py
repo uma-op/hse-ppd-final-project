@@ -14,6 +14,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/login", response_model=TokenResponse)
 async def login(request: LoginRequest, session: DbSession) -> TokenResponse:
+    """Единственный метод без токена. Возвращает токен по логину и паролю."""
     token = AuthService(session).login(request)
     return TokenResponse(token=token)
 
@@ -23,6 +24,11 @@ async def refresh(
     session: DbSession,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
 ) -> TokenResponse:
+    """Заменяет переданный токен новым.
+
+    Роутер авторизации не требует токен на всех методах, поэтому заголовок
+    проверяется здесь, а не общей зависимостью.
+    """
     if (
         credentials is None
         or credentials.scheme.lower() != "bearer"
@@ -37,5 +43,6 @@ async def refresh(
 async def change_password(
     request: ChangePasswordRequest, user: CurrentUser, session: DbSession
 ) -> Response:
+    """Меняет пароль текущего пользователя. Тело ответа пустое."""
     AuthService(session).change_password(user, request)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

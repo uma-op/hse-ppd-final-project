@@ -15,6 +15,10 @@ _SPECIAL = re.compile("[" + re.escape(PASSWORD_SPECIAL_CHARACTERS) + "]")
 
 
 def validate_password(password: str) -> str:
+    """Проверяет новый пароль: длина, оба регистра латиницы, цифра и спецсимвол.
+
+    На вход и на текущий пароль при смене это правило не распространяется.
+    """
     if (
         len(password) < PASSWORD_MIN_LENGTH
         or len(password) > PASSWORD_MAX_LENGTH
@@ -35,10 +39,14 @@ Password = Annotated[str, AfterValidator(validate_password)]
 
 
 class LoginRequest(BaseModel):
+    """Тело входа. Пароль здесь только сверяется с хешем, без проверки сложности."""
+
     login: str = Field(min_length=1, max_length=LOGIN_MAX_LENGTH)
     password: str = Field(min_length=1, max_length=PASSWORD_MAX_LENGTH)
 
 
 class ChangePasswordRequest(BaseModel):
+    """Смена пароля. Сложность требуется только у нового пароля."""
+
     current_password: str = Field(min_length=1, max_length=PASSWORD_MAX_LENGTH)
     new_password: Password

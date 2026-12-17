@@ -5,6 +5,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 
 class Item(Base):
+    """Товар каталога. Рейтинг пуст, пока на товар нет отзывов."""
+
     __tablename__ = "items"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -15,5 +17,6 @@ class Item(Base):
 
     __table_args__ = (
         CheckConstraint(price >= 0, name="ck_items_price_is_non_negative"),
+        # BETWEEN не запрещает NULL, поэтому товар без отзывов остаётся без рейтинга.
         CheckConstraint(rating.between(1, 5), name="ck_items_rating_boundaries"),
     )

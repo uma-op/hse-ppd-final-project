@@ -28,6 +28,7 @@ router = APIRouter(
 async def create_order_part(
     request: CreateOrderPartRequest, session: DbSession, user: CurrentUser
 ) -> CreatedOrderPartResponse:
+    """Добавляет позицию в корзину и возвращает её вместе с заказом."""
     result = OrderPartService(session).create(user, request)
     return CreatedOrderPartResponse(order=result.order, order_part=result.order_part)
 
@@ -36,6 +37,7 @@ async def create_order_part(
 async def get_order_parts(
     request: GetOrderPartsRequest, session: DbSession, user: CurrentUser
 ) -> OrderPartPageResponse:
+    """Возвращает позиции заказов текущего пользователя."""
     page = OrderPartService(session).get_list(user, request)
     return OrderPartPageResponse(
         order_parts=page.items, offset=page.offset, limit=page.limit
@@ -46,6 +48,7 @@ async def get_order_parts(
 async def get_order_part(
     id: int, session: DbSession, user: CurrentUser
 ) -> OrderPartResponse:
+    """Возвращает свою позицию заказа."""
     return OrderPartService(session).get(user, id)
 
 
@@ -56,10 +59,12 @@ async def update_order_part(
     session: DbSession,
     user: CurrentUser,
 ) -> OrderPartResponse:
+    """Меняет количество позиции в корзине."""
     return OrderPartService(session).update(user, id, request)
 
 
 @router.delete("/delete/{id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_order_part(id: int, session: DbSession, user: CurrentUser) -> Response:
+    """Удаляет позицию из корзины."""
     OrderPartService(session).delete(user, id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

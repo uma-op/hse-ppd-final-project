@@ -15,10 +15,14 @@ from app.services.results import Page
 
 
 class FeedbackService(Service):
+    """Отзывы на позиции оформленных заказов и пересчёт рейтинга товара."""
+
     def __init__(self, session: Session) -> None:
+        """Сохраняет сессию базы данных."""
         super().__init__(session)
 
     def create(self, user: User, request: CreateFeedbackRequest) -> Feedback:
+        """Создаёт отзыв на свою оформленную позицию и обновляет рейтинг товара."""
         part = self._own_placed_part(user, request.order_part_id)
         feedback = Feedback(
             order_part_id=part.id,
@@ -34,6 +38,7 @@ class FeedbackService(Service):
         return feedback
 
     def get_list(self, request: GetFeedbacksRequest) -> Page[Feedback]:
+        """Возвращает отзывы с фильтрами по позиции, автору и товару."""
         statement = select(Feedback).order_by(Feedback.timestamp.desc(), Feedback.id)
         if request.order_part_id is not None:
             statement = statement.where(Feedback.order_part_id == request.order_part_id)
@@ -53,9 +58,15 @@ class FeedbackService(Service):
         )
 
     def get(self, feedback_id: int) -> Feedback:
+        """Возвращает отзыв по идентификатору."""
         return self._get(feedback_id)
 
     def delete(self, user: User, feedback_id: int) -> None:
+        """Удаляет свой отзыв и заново считает рейтинг товара.
+
+        Чужой отзыв — это запрет, а не отсутствие записи: она есть,
+        но удаляет её только автор.
+        """
         feedback = self._get(feedback_id)
         if feedback.user_id != user.id:
             raise ForbiddenError("Feedback belongs to another user")
@@ -67,6 +78,10 @@ class FeedbackService(Service):
         self.commit()
 
     def _own_placed_part(self, user: User, part_id: int) -> OrderPart:
+        """Возвращает позицию своего оформленного заказа.
+
+        Чужая позиция выглядит как отсутствующая. На корзину отзыв не ставится.
+        """
         part = self.session.get(OrderPart, part_id)
         if part is None:
             raise NotFoundError("Order part not found")
@@ -78,6 +93,7 @@ class FeedbackService(Service):
         return part
 
     def _get(self, feedback_id: int) -> Feedback:
+        """Возвращает отзыв или сообщает, что его нет."""
         feedback = self.session.get(Feedback, feedback_id)
         if feedback is None:
             raise NotFoundError("Feedback not found")

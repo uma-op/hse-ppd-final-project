@@ -3,6 +3,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Настройки из окружения и файла .env."""
+
     db_name: str
     db_user: str
     db_password: str
@@ -19,4 +21,8 @@ settings = Settings()
 
 
 def database_url():
-    return f"postgresql+psycopg://{settings.db_user}:{settings.db_password}@{settings.db_host}:{settings.db_port}/{settings.db_name}"
+    """Собирает адрес PostgreSQL для SQLAlchemy."""
+    return (
+        f"postgresql+psycopg://{settings.db_user}:{settings.db_password}"
+        f"@{settings.db_host}:{settings.db_port}/{settings.db_name}"
+    )

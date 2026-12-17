@@ -7,6 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 
 class ItemView(Base):
+    """Факт просмотра карточки товара пользователем."""
+
     __tablename__ = "item_views"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
