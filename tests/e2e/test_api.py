@@ -579,3 +579,69 @@ def test_admin_manages_user_accounts(
         headers=auth_header(admin_token),
     )
     assert gone.status_code == 404
+
+
+def test_visitor_can_register_as_customer(client: TestClient, admin_token: str):
+    """Регистрация создаёт покупателя и пускает его в каталог.
+
+    Права администратора при этом не выдаются.
+    """
+    login_name = f"reg{_suffix()}"
+    weak = client.post(
+        "/api/v1/auth/register",
+        json={
+            "first_name": "Рег",
+            "last_name": "Истратор",
+            "login": login_name,
+            "password": "user",
+        },
+    )
+    assert weak.status_code == 422
+
+    taken = client.post(
+        "/api/v1/auth/register",
+        json={
+            "first_name": "Рег",
+            "last_name": "Истратор",
+            "login": "user",
+            "password": STRONG_PASSWORD,
+        },
+    )
+    assert taken.status_code == 409
+
+    created = client.post(
+        "/api/v1/auth/register",
+        json={
+            "first_name": "Рег",
+            "last_name": "Истратор",
+            "login": login_name,
+            "password": STRONG_PASSWORD,
+            "email": f"{login_name}@example.com",
+            "is_admin": True,
+        },
+    )
+    assert created.status_code == 201, created.text
+    body = created.json()
+    assert body["login"] == login_name
+    assert body["is_admin"] is False
+    assert "password" not in body
+    try:
+        logged_in = client.post(
+            "/api/v1/auth/login",
+            json={"login": login_name, "password": STRONG_PASSWORD},
+        )
+        assert logged_in.status_code == 200, logged_in.text
+        catalog = client.post(
+            "/api/v1/categories/get",
+            headers=auth_header(logged_in.json()["token"]),
+            json=_page(),
+        )
+        assert catalog.status_code == 200, catalog.text
+        users = client.post(
+            "/api/v1/users/get",
+            headers=auth_header(logged_in.json()["token"]),
+            json=_page(),
+        )
+        assert users.status_code == 403
+    finally:
+        _delete_user(client, admin_token, body["id"])

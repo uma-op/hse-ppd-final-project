@@ -1,7 +1,7 @@
 import re
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, EmailStr, Field
 
 PASSWORD_MIN_LENGTH = 8
 PASSWORD_MAX_LENGTH = 256
@@ -36,6 +36,19 @@ def validate_password(password: str) -> str:
 
 
 Password = Annotated[str, AfterValidator(validate_password)]
+
+
+class RegisterRequest(BaseModel):
+    """Регистрация покупателя.
+
+    Пароль проходит проверку сложности. Прав администратора этот метод не даёт.
+    """
+
+    first_name: str = Field(min_length=1, max_length=256)
+    last_name: str = Field(min_length=1, max_length=256)
+    login: str = Field(min_length=1, max_length=LOGIN_MAX_LENGTH)
+    password: Password
+    email: EmailStr | None = None
 
 
 class LoginRequest(BaseModel):
